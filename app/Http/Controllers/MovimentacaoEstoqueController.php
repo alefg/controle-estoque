@@ -39,7 +39,7 @@ class MovimentacaoEstoqueController extends Controller
      */
     public function create()
     {
-        $items = Item::where('quantidade', '>', 0)->get();
+        $items = Item::all();
         return view('movimentacoes.create', compact('items'));
     }
 
@@ -81,17 +81,18 @@ class MovimentacaoEstoqueController extends Controller
                 $item->increment('quantidade', $request->quantidade);
             } else {
                 $item->decrement('quantidade', $request->quantidade);
-            });
+            }
 
+        });
         return redirect()->route('movimentacoes.index')
             ->with('success', 'Movimentação registrada com sucesso!');
-
+    }
+    
     /**
      * Display the specified resource.
      */
-    public function show(MovimentacaoEstoque $movimentacao)
-    {
-        $movimentacao->load(['item', 'user']);
+        public function show($id){
+        $movimentacao = MovimentacaoEstoque::with(['item', 'user'])->findOrFail($id);
         return view('movimentacoes.show', compact('movimentacao'));
     }
 
